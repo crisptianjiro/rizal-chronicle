@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>José Rizal | The Radical Light — Folding Chronicle</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&family=Parisienne&family=Caveat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1"></script>
+</head>
+<body>
+<div id="landingPage" class="landing">
+  <div class="landing-content">
+    <h1>José Rizal</h1>
+    <div class="sub">1861 – 1896 · the pen that ignited a nation</div>
+    <button id="startJourneyBtn" class="start-btn">Begin <i class="fas fa-feather-alt"></i></button>
+  </div>
+</div>
+<div id="mainApp" class="main-app">
+  <div class="navbar" id="navbarMain">
+    <div class="nav-wrapper">
+      <div class="logo"><h2>✦ RIZALIANA <span>chronicles</span></h2></div>
+      <div class="nav-controls">
+        <div class="search-container">
+          <i class="fas fa-search"></i>
+          <input type="text" id="searchInput" placeholder="search chapters...">
+          <button id="clearSearchBtn" class="clear-search"><i class="fas fa-times-circle"></i></button>
+        </div>
+        <button id="homeNavBtn" class="home-nav-btn"><i class="fas fa-home"></i> home</button>
+      </div>
+    </div>
+  </div>
+  <div class="timeline-section" id="timelineSection">
+    <div class="timeline-scroll" id="timelineScroll"></div>
+  </div>
+  <div class="container" id="journeyContainer">
+    <div class="stage-viewer"><div class="stage-content" id="stageContent"></div></div>
+    <div class="chapter-nav">
+      <button id="prevChapterBtn" class="nav-btn"><i class="fas fa-arrow-left"></i> previous</button>
+      <div class="stage-counter" id="stageCounter">chapter 1 / 9</div>
+      <button id="nextChapterBtn" class="nav-btn">next chapter <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </div>
+  <div id="completionPage" class="completion-page" style="display: none;">
+    <h2>🌄 the journey echoes</h2>
+    <p>You've walked through Rizal's path — from Calamba to Bagumbayan and the birth of a nation.</p>
+    <div class="quote"><i class="fas fa-feather-alt" style="color:#e2b87a; margin-right:10px;"></i> “I die just when I see the dawn breaking...”<br>— Mi Último Adiós</div>
+    <button id="goToQuizBtn" class="btn-primary">take the quiz <i class="fas fa-question-circle"></i></button>
+    <button id="completionHomeBtn" class="btn-primary" style="margin-top: 12px;">home <i class="fas fa-home"></i></button>
+    <div class="vintage-signature"><i class="fas fa-quill"></i> Jean-Baptiste · 10 Juin 1896</div>
+  </div>
+  <div id="quizPage" class="quiz-page" style="display: none;">
+    <h2>📜 the rizal challenge</h2>
+    <div id="quizQuestions"></div>
+    <button id="submitQuizBtn" class="quiz-btn">submit answers</button>
+    <div id="quizResult" style="margin-top: 24px;"></div>
+    <div style="margin-top: 20px; display: flex; justify-content: center; gap: 12px;">
+      <button id="tryAgainQuizBtn" class="action-btn" style="display: none;">try again</button>
+      <button id="quizHomeBtn" class="action-btn">home</button>
+    </div>
+    <div class="vintage-signature"><i class="fas fa-quill"></i> Le nom de la famille : Rizal</div>
+  </div>
+  <footer>— the radical light — quill & ink testament</footer>
+</div>
+<script src="script.js"></script>
+</body>
+</html>
