@@ -350,6 +350,56 @@ function prevChapter() {
   }
 }
 
+// Helper: get all searchable text for a chapter
+function getChapterSearchText(chapter) {
+  let text = chapter.title + " " + chapter.date + " " + chapter.extra + " " + chapter.keyDates;
+  chapter.images.forEach(img => {
+    text += " " + img.caption + " " + img.text;
+  });
+  return text.toLowerCase();
+}
+
+function filterTimeline() {
+  const term = searchInput.value.trim().toLowerCase();
+  const cards = document.querySelectorAll('.timeline-card');
+  
+  if (term === "") {
+    cards.forEach(c => {
+      c.classList.remove('search-hidden');
+      // remove any match badge if we added one
+      const badge = c.querySelector('.match-badge');
+      if (badge) badge.remove();
+    });
+    clearSearchBtn.style.display = 'none';
+    return;
+  }
+  
+  clearSearchBtn.style.display = 'flex';
+  
+  cards.forEach((card, i) => {
+    const ch = chapters[i];
+    const searchText = getChapterSearchText(ch);
+    const matches = searchText.includes(term);
+    
+    if (matches) {
+      card.classList.remove('search-hidden');
+      // add a small badge indicating match (optional)
+      let badge = card.querySelector('.match-badge');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.className = 'match-badge';
+        badge.style.cssText = 'background:#e2b87a; color:#1f140c; border-radius:20px; padding:2px 8px; font-size:10px; margin-top:6px; font-weight:bold;';
+        card.appendChild(badge);
+      }
+      badge.textContent = '🔍 match';
+    } else {
+      card.classList.add('search-hidden');
+      const badge = card.querySelector('.match-badge');
+      if (badge) badge.remove();
+    }
+  });
+}
+
 function buildTimeline() {
   timelineDiv.innerHTML = '';
   chapters.forEach((ch, idx) => {
@@ -369,11 +419,19 @@ function buildTimeline() {
   filterTimeline();
 }
 
-function resetJourney() {
+function resetJourney(unlockAll = false) {
   if (observer) observer.disconnect();
   currentChapterIdx = 0;
-  unlocked = [0];
-  bottomReached = false;
+  
+  if (unlockAll) {
+    // Unlock all chapters (all indices)
+    unlocked = chapters.map((_, i) => i);
+    bottomReached = true; // so next button works without scrolling
+  } else {
+    unlocked = [0];
+    bottomReached = false;
+  }
+  
   journeyCompleted = false;
   activeSlideIdx = 0;
   journeyContainer.style.display = 'block';
@@ -384,7 +442,7 @@ function resetJourney() {
   buildTimeline();
   renderChapter(0);
   prevBtn.disabled = true;
-  nextBtn.disabled = true;
+  nextBtn.disabled = (unlockAll ? false : true); // if all unlocked, next button enabled from start? Actually bottomReached true so nextBtn disabled false
   window.scrollTo(0,0);
 }
 
@@ -397,29 +455,11 @@ function goHome() {
   mainApp.classList.remove('visible');
   navbar.classList.remove('visible-nav');
   if (observer) observer.disconnect();
-  resetJourney();
+  // When returning home, we want the next start to have all chapters unlocked
+  // We'll set a flag or simply modify resetJourney call later.
+  // For now, we just reset normally but the start button will call resetJourney with unlockAll=true
+  // We'll modify the start button event listener.
 }
-
-function filterTimeline() {
-  const term = searchInput.value.trim().toLowerCase();
-  const cards = document.querySelectorAll('.timeline-card');
-  if (term === "") {
-    cards.forEach(c => c.classList.remove('search-hidden'));
-    clearSearchBtn.style.display = 'none';
-    return;
-  }
-  clearSearchBtn.style.display = 'flex';
-  cards.forEach((card, i) => {
-    const ch = chapters[i];
-    const text = ch.title + " " + ch.date + " " + ch.keyDates;
-    if (text.toLowerCase().includes(term)) {
-      card.classList.remove('search-hidden');
-    } else {
-      card.classList.add('search-hidden');
-    }
-  });
-}
-
 
 // ======================= UPDATED QUIZ BASED ON INTERACTIVE PAGE CONTENT =======================
 const quizData = [
@@ -481,7 +521,7 @@ function resetQuiz() {
   document.getElementById('tryAgainQuizBtn').style.display = 'none';
 }
 
-
+// ======================= EVENT LISTENERS & INIT =======================
 document.addEventListener('DOMContentLoaded', () => {
   buildQuizUI();
   
@@ -490,7 +530,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('mainApp').classList.add('visible');
     document.getElementById('navbarMain').classList.add('visible-nav');
     setTimeout(() => document.getElementById('landingPage').style.display = 'none', 800);
-    resetJourney();
+    // Reset journey with ALL chapters unlocked (true parameter)
+    resetJourney(true);
   });
   
   document.getElementById('goToQuizBtn').addEventListener('click', () => {
@@ -537,7 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
     filterTimeline();
   });
   
-  
+  // Timeline horizontal drag scroll
   const scroller = document.getElementById('timelineScroll');
   let isDown = false, startX, scrollLeft;
   scroller.addEventListener('mousedown', (e) => {
